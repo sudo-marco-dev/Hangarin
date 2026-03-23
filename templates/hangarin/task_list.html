@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Assignments – Hangarin{% endblock %}
+{% block page_title %}
+  {% if active_status %}{{ active_status }}
+  {% elif active_category %}Category Overview
+  {% elif active_priority %}Priority Overview
+  {% else %}All Portfolios{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+  <p class="text-sm text-gray-500">{{ tasks.count }} academic task{{ tasks.count|pluralize }} found</p>
+</div>
+
+<!-- Status filter pills -->
+<div class="flex flex-wrap gap-2 mb-8 border-b border-gray-200 pb-4">
+  <a href="{% url 'task_list' %}"
+     class="px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition shadow-sm
+       {% if not active_status and not active_category and not active_priority %}bg-psu-navy text-white{% else %}bg-white text-gray-600 border border-gray-200 hover:bg-gray-50{% endif %}">
+    All
+  </a>
+  <a href="{% url 'task_list' %}?status=Pending"
+     class="px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition shadow-sm
+       {% if active_status == 'Pending' %}bg-amber-100 text-amber-800 border-ambient-200{% else %}bg-white text-gray-600 border border-gray-200 hover:bg-gray-50{% endif %}">
+    ⏳ Pending
+  </a>
+  <a href="{% url 'task_list' %}?status=In+Progress"
+     class="px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition shadow-sm
+       {% if active_status == 'In Progress' %}bg-psu-peach text-white border-psu-peach{% else %}bg-white text-gray-600 border border-gray-200 hover:bg-gray-50{% endif %}">
+    ✏️ In Progress
+  </a>
+  <a href="{% url 'task_list' %}?status=Completed"
+     class="px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide transition shadow-sm
+       {% if active_status == 'Completed' %}bg-emerald-100 text-emerald-800 border-emerald-200{% else %}bg-white text-gray-600 border border-gray-200 hover:bg-gray-50{% endif %}">
+    ✅ Completed
+  </a>
+</div>
+
+{% if tasks %}
+<!-- Task grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
+  {% for task in tasks %}
+  <a href="{% url 'task_detail' task.pk %}"
+     class="group flex flex-col bg-white border-l-4 rounded-r-xl rounded-l-md shadow-sm border border-y-gray-200 border-r-gray-200 hover:shadow-md transition-all duration-200 relative
+       {% if task.priority.name == 'Critical' %}border-l-red-600
+       {% elif task.priority.name == 'High' %}border-l-psu-peach
+       {% elif task.priority.name == 'Medium' %}border-l-amber-400
+       {% else %}border-l-gray-400{% endif %}">
+
+    <div class="p-5 flex-1 flex flex-col">
+      <!-- Top row: Priority & Status -->
+      <div class="flex items-center justify-between mb-3">
+        <!-- Priority -->
+        <span class="text-xs font-bold uppercase tracking-wider
+          {% if task.priority.name == 'Critical' %}text-red-700
+          {% elif task.priority.name == 'High' %}text-psu-peach
+          {% elif task.priority.name == 'Medium' %}text-amber-600
+          {% else %}text-gray-500{% endif %}">
+          {{ task.priority.name|default:"Standard" }}
+        </span>
+
+        <!-- Academic Status Badge -->
+        <span class="inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shadow-sm
+          {% if task.status == 'Pending' %}bg-[#FFF3CD] text-[#856404] border border-[#FFEEBA]
+          {% elif task.status == 'In Progress' %}bg-orange-100 text-orange-800 border border-orange-200
+          {% else %}bg-[#D4EDDA] text-[#155724] border border-[#C3E6CB]{% endif %}">
+          {{ task.status }}
+        </span>
+      </div>
+
+      <!-- Title -->
+      <h3 class="text-lg font-bold text-psu-navy group-hover:text-psu-peach transition leading-snug mb-2 pr-4">
+        {{ task.title }}
+      </h3>
+
+      <!-- Description -->
+      {% if task.description %}
+      <p class="text-sm text-gray-600 line-clamp-2 mb-4 leading-relaxed">{{ task.description }}</p>
+      {% endif %}
+
+      <!-- Footer Meta -->
+      <div class="mt-auto pt-3 border-t border-gray-100 grid grid-cols-2 gap-2 text-xs text-gray-500 font-medium">
+        <span class="flex items-center gap-1.5 truncate">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h3.586a1 1 0 01.707.293l1.414 1.414A1 1 0 0011.414 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+          </svg>
+          {{ task.category.name|default:"Uncategorized" }}
+        </span>
+
+        <span class="flex items-center gap-1.5 truncate {% if task.status != 'Completed' %}text-psu-navy{% endif %}">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          Due: {{ task.deadline|date:"M d" }}
+        </span>
+      </div>
+
+      <!-- Audit Metadata (Created at) -->
+      <div class="mt-3 text-[10px] text-gray-400 font-medium uppercase tracking-widest text-right w-full">
+        Entered: {{ task.created_at|date:"Y-m-d" }}
+      </div>
+    </div>
+
+    <!-- Quick indicators float -->
+    <div class="absolute top-5 right-4 flex flex-col gap-1 items-end text-xs text-gray-400">
+      {% if task.notes.count %}<span title="Notes">📝 {{ task.notes.count }}</span>{% endif %}
+      {% if task.subtasks.count %}<span title="Subtasks">☑️ {{ task.subtasks.count }}</span>{% endif %}
+    </div>
+
+  </a>
+  {% endfor %}
+</div>
+
+{% else %}
+<!-- Empty state -->
+<div class="flex flex-col items-center justify-center py-20 text-center bg-white rounded-xl border border-gray-200 shadow-sm">
+  <div class="w-16 h-16 mb-4 rounded-full bg-orange-50 flex items-center justify-center text-psu-peach">
+    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+    </svg>
+  </div>
+  <h3 class="text-xl font-bold text-psu-navy mb-1">No Academic Tasks Found</h3>
+  <p class="text-sm text-gray-500 mb-6">Enjoy your free time, or create a new assignment.</p>
+  <a href="{% url 'task_create' %}" class="px-5 py-2.5 bg-psu-navy hover:bg-gray-800 text-white text-sm font-semibold rounded-md shadow-sm transition">
+    Create Assignment
+  </a>
+</div>
+{% endif %}
+
+{% endblock %}

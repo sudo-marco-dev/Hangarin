@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Student Dashboard – Hangarin{% endblock %}</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'psu-peach': '#E9967A',
+            'psu-navy': '#1E293B',
+            'bg-offwhite': '#F8F9FA',
+            'sidebar-grey': '#F3F4F6',
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="h-full bg-bg-offwhite text-psu-navy font-sans flex flex-col min-h-screen">
+
+  <!-- ────────────────────────── HEADER BANNER ────────────────────────── -->
+  <header class="bg-psu-peach text-white shadow-md z-40 sticky top-0 shrink-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Left: Branding -->
+        <a href="{% url 'task_list' %}" class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21l9-5-9-5-9 5 9 5z" />
+            </svg>
+          </div>
+          <span class="text-xl font-bold tracking-tight">Hangarin</span>
+        </a>
+
+        <!-- Middle: Top Messages -->
+        <div class="hidden md:flex items-center">
+          {% if messages %}
+            {% for message in messages %}
+            <span class="text-sm px-4 py-1.5 rounded-full font-medium shadow-sm
+              {% if message.tags == 'success' %}bg-white text-psu-peach
+              {% elif message.tags == 'error' %}bg-red-800 text-white
+              {% else %}bg-psu-navy text-white{% endif %}">
+              {{ message }}
+            </span>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <!-- Right: Label -->
+        <div class="flex items-center gap-4 text-sm font-semibold tracking-wide">
+          <span class="hidden sm:block opacity-90">Student Dashboard</span>
+          <a href="/admin/" target="_blank" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-md transition text-xs">
+            Admin Portal ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ──────────────────────── SECONDARY NAV ──────────────────────── -->
+  <nav class="bg-white border-b border-gray-200 shadow-sm z-30 shrink-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center space-x-8 h-12 overflow-x-auto text-sm font-medium text-gray-600">
+        <a href="{% url 'task_list' %}" class="shrink-0 hover:text-psu-peach transition {% if not active_category %}text-psu-peach border-b-2 border-psu-peach h-full flex items-center{% endif %}">
+          All Portfolios
+        </a>
+        {% for category in all_categories %}
+        <a href="{% url 'task_list' %}?category={{ category.id }}" 
+           class="shrink-0 hover:text-psu-peach transition {% if active_category == category.id %}text-psu-peach border-b-2 border-psu-peach h-full flex items-center{% else %}h-full flex items-center{% endif %}">
+          {{ category.name }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- ──────────────────────── MAIN LAYOUT ──────────────────────── -->
+  <div class="flex flex-1 max-w-7xl mx-auto w-full">
+
+    <!-- ──────────────────────── SIDEBAR ──────────────────────── -->
+    <aside class="w-64 shrink-0 bg-sidebar-grey border-r border-gray-200 hidden md:flex flex-col h-[calc(100vh-112px)] sticky top-[112px] overflow-y-auto">
+      
+      <!-- Quick Actions -->
+      <div class="p-6 border-b border-gray-200">
+        <a href="{% url 'task_create' %}"
+           class="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-psu-peach hover:bg-orange-500 text-white text-sm font-semibold rounded-md shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Add Assignment
+        </a>
+      </div>
+
+      <!-- Views -->
+      <div class="px-4 py-5">
+        <p class="px-3 mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Task Views</p>
+        <div class="space-y-1">
+          <a href="{% url 'task_list' %}"
+             class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-psu-navy hover:bg-gray-200 transition">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            All Tasks
+          </a>
+          <a href="{% url 'task_list' %}?status=Pending"
+             class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-psu-navy hover:bg-gray-200 transition">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Pending
+          </a>
+          <a href="{% url 'task_list' %}?status=In+Progress"
+             class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-psu-navy hover:bg-gray-200 transition">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            In Progress
+          </a>
+          <a href="{% url 'task_list' %}?status=Completed"
+             class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-psu-navy hover:bg-gray-200 transition">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Completed
+          </a>
+        </div>
+      </div>
+
+      <!-- Priorities -->
+      <div class="px-4 py-2 mb-6">
+        <p class="px-3 mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Priority Levels</p>
+        <div class="space-y-1">
+          {% for priority in all_priorities %}
+          <a href="{% url 'task_list' %}?priority={{ priority.id }}"
+             class="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-200 transition">
+            {% if priority.name == "Critical" %}
+              <span class="w-2 h-2 rounded-full bg-red-600 shrink-0"></span>
+            {% elif priority.name == "High" %}
+              <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+            {% elif priority.name == "Medium" %}
+              <span class="w-2 h-2 rounded-full bg-yellow-500 shrink-0"></span>
+            {% else %}
+              <span class="w-2 h-2 rounded-full bg-gray-400 shrink-0"></span>
+            {% endif %}
+            {{ priority.name }}
+          </a>
+          {% empty %}
+          <p class="px-3 text-xs text-gray-500 italic">No priorities defined.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ──────────────────────── PAGE CONTENT ──────────────────────── -->
+    <main class="flex-1 p-6 md:p-8 w-full max-w-full overflow-x-hidden">
+      
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-psu-navy">
+          {% block page_title %}Dashboard{% endblock %}
+        </h1>
+      </div>
+
+      {% block content %}{% endblock %}
+      
+      <!-- Footer -->
+      <footer class="mt-12 pt-6 border-t border-gray-200 text-xs text-center text-gray-500 pb-8">
+        Palawan State University • Hangarin Academic Task Manager
+      </footer>
+    </main>
+
+  </div>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

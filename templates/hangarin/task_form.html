@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if object %}Edit Assignment{% else %}Create Assignment{% endif %} – Hangarin
+{% endblock %}
+
+{% block page_title %}
+  {% if object %}Edit Academic Assignment{% else %}Draft New Assignment{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+
+  <div class="flex items-center gap-4 mb-6">
+    <a href="{% if object %}{% url 'task_detail' object.pk %}{% else %}{% url 'task_list' %}{% endif %}"
+       class="p-2 text-gray-400 hover:text-psu-navy hover:bg-gray-100 rounded-md transition border border-transparent hover:border-gray-200">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+    </a>
+    <h2 class="text-2xl font-bold text-psu-navy">
+      {% if object %}Edit Assignment Details{% else %}Assignment Draft{% endif %}
+    </h2>
+  </div>
+
+  <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden border-t-4 border-t-psu-peach">
+    <div class="p-6 md:p-8">
+
+      <form method="post" class="space-y-6">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="px-4 py-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-700">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div class="space-y-5">
+          <!-- Title -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5" for="{{ form.title.id_for_label }}">
+              Assignment Title <span class="text-red-500">*</span>
+            </label>
+            {{ form.title }}
+            {% if form.title.errors %}
+              <p class="mt-1.5 text-[11px] font-semibold text-red-500">{{ form.title.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5" for="{{ form.description.id_for_label }}">
+              Academic Description <span class="text-red-500">*</span>
+            </label>
+            {{ form.description }}
+            {% if form.description.errors %}
+              <p class="mt-1.5 text-[11px] font-semibold text-red-500">{{ form.description.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <!-- Deadline -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5" for="{{ form.deadline.id_for_label }}">
+              Due Date & Time <span class="text-red-500">*</span>
+            </label>
+            {{ form.deadline }}
+            {% if form.deadline.errors %}
+              <p class="mt-1.5 text-[11px] font-semibold text-red-500">{{ form.deadline.errors.0 }}</p>
+            {% endif %}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2 border-t border-gray-100 mt-2">
+            <!-- Status -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5" for="{{ form.status.id_for_label }}">
+                Current Status <span class="text-red-500">*</span>
+              </label>
+              {{ form.status }}
+              {% if form.status.errors %}
+                <p class="mt-1.5 text-[11px] font-semibold text-red-500">{{ form.status.errors.0 }}</p>
+              {% endif %}
+            </div>
+
+            <!-- Priority -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5" for="{{ form.priority.id_for_label }}">
+                Priority Level
+              </label>
+              {{ form.priority }}
+              {% if form.priority.errors %}
+                <p class="mt-1.5 text-[11px] font-semibold text-red-500">{{ form.priority.errors.0 }}</p>
+              {% endif %}
+            </div>
+
+            <!-- Category -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1.5" for="{{ form.category.id_for_label }}">
+                Portfolio / Class
+              </label>
+              {{ form.category }}
+              {% if form.category.errors %}
+                <p class="mt-1.5 text-[11px] font-semibold text-red-500">{{ form.category.errors.0 }}</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-6 mt-6 border-t border-gray-100 flex items-center justify-end gap-3">
+          <a href="{% if object %}{% url 'task_detail' object.pk %}{% else %}{% url 'task_list' %}{% endif %}"
+             class="px-5 py-2.5 text-sm font-semibold text-gray-600 hover:text-psu-navy hover:bg-gray-100 rounded-md transition">
+            Cancel
+          </a>
+          <button type="submit"
+                  class="px-6 py-2.5 bg-psu-peach hover:bg-orange-500 active:bg-orange-600 text-white text-sm font-bold tracking-wide rounded-md shadow-sm transition">
+            {% if object %}Save Changes{% else %}File Assignment{% endif %}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

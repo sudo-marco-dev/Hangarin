@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.title }} – Hangarin{% endblock %}
+{% block page_title %}Assignment Overview{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+  <!-- Header Card -->
+  <div class="bg-white border rounded-xl shadow-sm border-gray-200 overflow-hidden relative">
+    
+    <!-- Top accent color line based on priority -->
+    <div class="absolute top-0 left-0 w-full h-1
+      {% if task.priority.name == 'Critical' %}bg-red-600
+      {% elif task.priority.name == 'High' %}bg-psu-peach
+      {% elif task.priority.name == 'Medium' %}bg-amber-400
+      {% else %}bg-gray-400{% endif %}"></div>
+
+    <div class="p-6 md:p-8">
+      <!-- Top meta row -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        
+        <div class="flex items-center gap-3">
+          <!-- Academic Status Badge -->
+          <span class="inline-flex items-center text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm
+            {% if task.status == 'Pending' %}bg-[#FFF3CD] text-[#856404] border border-[#FFEEBA]
+            {% elif task.status == 'In Progress' %}bg-orange-100 text-orange-800 border border-orange-200
+            {% else %}bg-[#D4EDDA] text-[#155724] border border-[#C3E6CB]{% endif %}">
+            {{ task.status }}
+          </span>
+
+          <!-- Priority badge -->
+          {% if task.priority %}
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 border border-gray-200">
+            {% if task.priority.name == 'Critical' %}<span class="w-2 h-2 rounded-full bg-red-600"></span>
+            {% elif task.priority.name == 'High' %}<span class="w-2 h-2 rounded-full bg-psu-peach"></span>
+            {% elif task.priority.name == 'Medium' %}<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            {% else %}<span class="w-2 h-2 rounded-full bg-gray-400"></span>{% endif %}
+            {{ task.priority.name }}
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2">
+          <a href="{% url 'task_update' task.pk %}"
+             class="px-3 py-1.5 text-sm font-medium text-gray-600 border border-gray-200 hover:bg-gray-50 hover:text-psu-navy rounded-md transition flex items-center gap-1"
+             title="Edit Assignment">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+            </svg>
+            Edit
+          </a>
+          <a href="{% url 'task_delete' task.pk %}"
+             class="px-3 py-1.5 text-sm font-medium text-red-600 border border-red-100 hover:bg-red-50 hover:border-red-200 rounded-md transition flex items-center gap-1"
+             title="Delete Assignment">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            Delete
+          </a>
+        </div>
+      </div>
+
+      <!-- Title -->
+      <h2 class="text-3xl font-bold text-psu-navy mb-6 leading-tight">
+        {{ task.title }}
+      </h2>
+
+      <!-- Details Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8 p-4 bg-gray-50 rounded-lg border border-gray-100">
+        <div>
+          <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mb-1">Due Date</p>
+          <p class="text-sm text-psu-navy font-semibold">
+            {{ task.deadline|date:"M d, Y h:i a" }}
+          </p>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mb-1">Portfolio</p>
+          <p class="text-sm text-psu-navy font-semibold">
+            {{ task.category.name|default:"None" }}
+          </p>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mb-1">Entered</p>
+          <p class="text-sm text-gray-600">{{ task.created_at|date:"M d, Y" }}</p>
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-widest font-bold text-gray-500 mb-1">Last Updated</p>
+          <p class="text-sm text-gray-600">{{ task.updated_at|date:"timezones"|default:task.updated_at|date:"M d, Y" }}</p>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="pt-2">
+        <p class="text-xs uppercase tracking-widest font-bold text-gray-500 mb-3 border-b border-gray-100 pb-2">Academic Description</p>
+        <div class="prose prose-sm max-w-none text-gray-700 leading-relaxed whitespace-pre-wrap">{{ task.description|default:"*No details provided.*" }}</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom Two Columns (Subtasks & Notes) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    
+    <!-- Checklist -->
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 flex flex-col">
+      <div class="flex items-center justify-between mb-5 border-b border-gray-100 pb-3">
+        <h3 class="text-lg font-bold text-psu-navy flex items-center gap-2">
+          <svg class="w-5 h-5 text-psu-peach" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          Checklist ({{ subtasks.count }})
+        </h3>
+      </div>
+      
+      <div class="space-y-2 mb-6 flex-1">
+        {% for subtask in subtasks %}
+        <form method="post" action="{% url 'toggle_subtask' subtask.pk %}" class="flex items-start gap-3 p-3 rounded-md bg-gray-50 border border-gray-200 hover:border-psu-peach hover:bg-orange-50/30 transition group cursor-pointer" onclick="this.submit()">
+          {% csrf_token %}
+          <div class="mt-0.5 shrink-0">
+            {% if subtask.status == 'Completed' %}
+              <svg class="w-5 h-5 text-psu-peach" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+            {% else %}
+              <div class="w-5 h-5 rounded border-2 border-gray-300 group-hover:border-psu-peach transition bg-white"></div>
+            {% endif %}
+          </div>
+          <div>
+            <p class="text-sm font-medium {% if subtask.status == 'Completed' %}line-through text-gray-400{% else %}text-psu-navy group-hover:text-psu-peach transition{% endif %}">
+              {{ subtask.title }}
+            </p>
+          </div>
+        </form>
+        {% empty %}
+        <p class="text-sm text-gray-500 italic py-4 text-center bg-gray-50 rounded-md border border-dashed border-gray-200">No items added to checklist.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Add Subtask Form -->
+      <form method="post" class="mt-auto pt-2 flex gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="add_subtask" value="1">
+        <div class="flex-1">
+          {{ subtask_form.title }}
+        </div>
+        <button type="submit" class="shrink-0 px-4 py-2 bg-gray-800 hover:bg-psu-navy text-white text-sm font-semibold rounded-md shadow-sm transition">
+          Add
+        </button>
+      </form>
+    </div>
+
+    <!-- Notes -->
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 flex flex-col">
+      <div class="flex items-center justify-between mb-5 border-b border-gray-100 pb-3">
+        <h3 class="text-lg font-bold text-psu-navy flex items-center gap-2">
+          <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          Academic Notes ({{ notes.count }})
+        </h3>
+      </div>
+      
+      <div class="space-y-4 mb-6 flex-1">
+        {% for note in notes %}
+        <div class="p-4 rounded-md bg-[#FFF8F5] border border-orange-100 shadow-sm">
+          <div class="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">{{ note.content }}</div>
+          <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mt-3 text-right">
+            Added {{ note.created_at|date:"M d, Y" }}
+          </p>
+        </div>
+        {% empty %}
+        <p class="text-sm text-gray-500 italic py-4 text-center bg-gray-50 rounded-md border border-dashed border-gray-200">No notes filed yet.</p>
+        {% endfor %}
+      </div>
+
+      <!-- Add Note Form -->
+      <form method="post" class="mt-auto pt-2">
+        {% csrf_token %}
+        <input type="hidden" name="add_note" value="1">
+        <div class="mb-3">
+          {{ note_form.content }}
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2.5 bg-psu-peach hover:bg-orange-500 text-white text-sm font-semibold rounded-md shadow-sm transition">
+            Save Note
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
