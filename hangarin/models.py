@@ -1,4 +1,4 @@
-created_atfrom django.db import models
+from django.db import models
 
 
 STATUS_CHOICES = [
