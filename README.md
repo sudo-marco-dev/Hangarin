@@ -195,3 +195,38 @@ python manage.py collectstatic --noinput
 * Ensure `DEBUG = False`.
 * Run `python manage.py migrate` and create a superuser on the Bash console one last time if using a fresh production database.
 * Return to the Web tab and hit **Reload**. Your site is now live!
+
+---
+
+## 🛠️ Troubleshooting & Deployment
+
+Follow these tips if you encounter issues during local development or after pushing to PythonAnywhere.
+
+### 1. The "Trinity" UI Fix (Broken Styles)
+If your site loads but looks like plain HTML (missing Tailwind styles or images), follow these three steps:
+1.  **Run collectstatic**: In your terminal/Bash console, run `python manage.py collectstatic --noinput`.
+2.  **Verify Web Tab Mappings**: In the PythonAnywhere Web tab, ensure `/static/` is mapped to the correct absolute path (e.g., `/home/yourusername/my-project/static`).
+3.  **Reload**: Always click the big green **Reload** button at the top of the Web tab after making changes.
+
+### 2. Database Sync: `makemigrations` vs `migrate`
+If you see an error like `no such table: hangarin_task`, your database is out of sync with your models.
+*   `python manage.py makemigrations`: Use this when you've changed `models.py`. It creates the "blueprints" for the change.
+*   `python manage.py migrate`: Use this to actually apply those blueprints to the `db.sqlite3` file. 
+
+> [!IMPORTANT]
+> Always run both commands in sequence when deploying to a new environment for the first time.
+
+### 3. Populating the Dashboard (Seed Data)
+To instantly fill your PSU Student Dashboard with 10 professional-looking Faker tasks, run:
+```bash
+python manage.py seed_data
+```
+This command manually creates the required **Categories** and **Priorities** before generating 10 tasks with associated **SubTasks** and **Notes**.
+
+### 4. Common Syntax Gotchas: `ALLOWED_HOSTS`
+When updating `ALLOWED_HOSTS` in `settings.py`, ensure all entries are strings (wrapped in quotes).
+*   **Correct:** `ALLOWED_HOSTS = ['localhost', 'yourusername.pythonanywhere.com']`
+*   **Incorrect:** `ALLOWED_HOSTS = [localhost]` (This will cause a `NameError`)
+
+> [!TIP]
+> If you are testing locally and want to allow everything, you can use `ALLOWED_HOSTS = ['*']`, but remember to restrict this in production!
