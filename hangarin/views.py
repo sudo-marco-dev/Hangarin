@@ -111,7 +111,7 @@ class TaskDeleteView(DeleteView):
 # Management Dashboard
 # -----------------------------------------------------------------------------
 
-class ManagementDashboardView(LoginRequiredMixin, TemplateView):
+class ManagementDashboardView(TemplateView):
     template_name = 'hangarin/management/dashboard.html'
     
     def get_context_data(self, **kwargs):
@@ -125,14 +125,14 @@ class ManagementDashboardView(LoginRequiredMixin, TemplateView):
 # Category Management
 # -----------------------------------------------------------------------------
 
-class CategoryListView(LoginRequiredMixin, ListView):
+class CategoryListView(ListView):
     model = Category
     template_name = 'hangarin/management/category_list.html'
     context_object_name = 'categories'
     ordering = ['name']
 
 
-class CategoryCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+class CategoryCreateView(SuccessMessageMixin, CreateView):
     model = Category
     form_class = CategoryForm
     template_name = 'hangarin/management/category_form.html'
@@ -140,7 +140,7 @@ class CategoryCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     success_url = reverse_lazy('category_list')
 
 
-class CategoryUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+class CategoryUpdateView(SuccessMessageMixin, UpdateView):
     model = Category
     form_class = CategoryForm
     template_name = 'hangarin/management/category_form.html'
@@ -148,7 +148,7 @@ class CategoryUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     success_url = reverse_lazy('category_list')
 
 
-class CategoryDeleteView(LoginRequiredMixin, DeleteView):
+class CategoryDeleteView(DeleteView):
     model = Category
     template_name = 'hangarin/management/category_confirm_delete.html'
     success_url = reverse_lazy('category_list')
@@ -162,14 +162,14 @@ class CategoryDeleteView(LoginRequiredMixin, DeleteView):
 # Priority Management
 # -----------------------------------------------------------------------------
 
-class PriorityListView(LoginRequiredMixin, ListView):
+class PriorityListView(ListView):
     model = Priority
     template_name = 'hangarin/management/priority_list.html'
     context_object_name = 'priorities'
     ordering = ['name']
 
 
-class PriorityCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
+class PriorityCreateView(SuccessMessageMixin, CreateView):
     model = Priority
     form_class = PriorityForm
     template_name = 'hangarin/management/priority_form.html'
@@ -177,7 +177,7 @@ class PriorityCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     success_url = reverse_lazy('priority_list')
 
 
-class PriorityUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+class PriorityUpdateView(SuccessMessageMixin, UpdateView):
     model = Priority
     form_class = PriorityForm
     template_name = 'hangarin/management/priority_form.html'
@@ -185,7 +185,7 @@ class PriorityUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     success_url = reverse_lazy('priority_list')
 
 
-class PriorityDeleteView(LoginRequiredMixin, DeleteView):
+class PriorityDeleteView(DeleteView):
     model = Priority
     template_name = 'hangarin/management/priority_confirm_delete.html'
     success_url = reverse_lazy('priority_list')
