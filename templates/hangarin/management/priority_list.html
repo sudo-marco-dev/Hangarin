@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Priorities - Hangarin{% endblock %}
+{% block page_title %}Priorities{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-2 text-sm">
+        <a href="{% url 'management_dashboard' %}" class="text-gray-500 hover:text-psu-peach transition">Dashboard</a>
+        <span class="text-gray-400">/</span>
+        <span class="font-medium text-psu-navy">Priorities</span>
+    </div>
+    
+    <a href="{% url 'priority_create' %}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-psu-peach hover:bg-orange-500 text-white text-sm font-semibold rounded-md shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Add Priority
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Name
+                </th>
+                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                </th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+            {% for priority in priorities %}
+            <tr class="hover:bg-gray-50 transition">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-psu-navy flex items-center gap-2">
+                    <!-- Basic color dot for visual distinction -->
+                    {% if priority.name == "Critical" %}
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-600 shrink-0"></span>
+                    {% elif priority.name == "High" %}
+                        <span class="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0"></span>
+                    {% elif priority.name == "Medium" %}
+                        <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 shrink-0"></span>
+                    {% else %}
+                        <span class="w-2.5 h-2.5 rounded-full bg-gray-400 shrink-0"></span>
+                    {% endif %}
+                    {{ priority.name }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <a href="{% url 'priority_update' priority.pk %}" class="text-psu-peach hover:text-orange-600 mr-3 transition">Edit</a>
+                    <a href="{% url 'priority_delete' priority.pk %}" class="text-red-600 hover:text-red-900 transition">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2" class="px-6 py-10 text-center text-sm text-gray-500">
+                    No priority levels found. Create one to get started!
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

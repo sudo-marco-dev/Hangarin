@@ -1,5 +1,5 @@
 from django import forms
-from .models import Task, SubTask, Note
+from .models import Task, SubTask, Note, Category, Priority
 
 
 class TaskForm(forms.ModelForm):
@@ -55,3 +55,50 @@ class NoteForm(forms.ModelForm):
                 'placeholder': 'Jot down an academic note...'
             })
         }
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ['name']
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'w-full bg-white border border-gray-300 rounded-md px-4 py-2.5 text-psu-navy focus:outline-none focus:border-psu-peach focus:ring-1 focus:ring-psu-peach transition shadow-sm',
+                'placeholder': 'Enter category name...'
+            })
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data.get('name')
+        if name:
+            # Check for existing categories with the same name, case-insensitive
+            queryset = Category.objects.filter(name__iexact=name)
+            # If updating an instance, exclude it from the check
+            if self.instance and self.instance.pk:
+                queryset = queryset.exclude(pk=self.instance.pk)
+            if queryset.exists():
+                raise forms.ValidationError(f"A category named '{name}' already exists.")
+        return name
+
+
+class PriorityForm(forms.ModelForm):
+    class Meta:
+        model = Priority
+        fields = ['name']
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'w-full bg-white border border-gray-300 rounded-md px-4 py-2.5 text-psu-navy focus:outline-none focus:border-psu-peach focus:ring-1 focus:ring-psu-peach transition shadow-sm',
+                'placeholder': 'Enter priority level (e.g., High, Low)...'
+            })
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data.get('name')
+        if name:
+            # Check for existing priorities with the same name, case-insensitive
+            queryset = Priority.objects.filter(name__iexact=name)
+            # If updating an instance, exclude it from the check
+            if self.instance and self.instance.pk:
+                queryset = queryset.exclude(pk=self.instance.pk)
+            if queryset.exists():
+                raise forms.ValidationError(f"A priority level named '{name}' already exists.")
+        return name

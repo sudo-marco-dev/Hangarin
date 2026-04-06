@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Management Dashboard - Hangarin{% endblock %}
+
+{% block page_title %}Management Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'task_list' %}" class="text-sm text-psu-peach hover:underline flex items-center gap-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to Tasks
+    </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Categories Panel -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="p-6 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+            <h2 class="text-lg font-semibold text-psu-navy flex items-center gap-2">
+                <svg class="w-5 h-5 text-psu-peach" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+                Categories
+            </h2>
+            <span class="bg-psu-peach/10 text-psu-peach text-xs font-bold px-2.5 py-1 rounded-full">{{ category_count }}</span>
+        </div>
+        <div class="p-6 h-32 flex flex-col justify-center">
+            <p class="text-sm text-gray-600 mb-4">Manage the portfolios/categories you group your assignments under.</p>
+            <a href="{% url 'category_list' %}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-psu-navy hover:bg-slate-700 text-white text-sm font-semibold rounded-md transition shadow-sm self-start">
+                Manage Categories
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <!-- Priorities Panel -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="p-6 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+            <h2 class="text-lg font-semibold text-psu-navy flex items-center gap-2">
+                <svg class="w-5 h-5 text-psu-peach" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                </svg>
+                Priorities
+            </h2>
+            <span class="bg-psu-peach/10 text-psu-peach text-xs font-bold px-2.5 py-1 rounded-full">{{ priority_count }}</span>
+        </div>
+        <div class="p-6 h-32 flex flex-col justify-center">
+            <p class="text-sm text-gray-600 mb-4">Customize the priority levels available for sorting your tasks.</p>
+            <a href="{% url 'priority_list' %}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-psu-navy hover:bg-slate-700 text-white text-sm font-semibold rounded-md transition shadow-sm self-start">
+                Manage Priorities
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
